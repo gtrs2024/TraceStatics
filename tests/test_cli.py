@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 from typer.testing import CliRunner
 
@@ -54,6 +56,7 @@ def test_unknown_case_is_a_clean_error(run):
     assert "Traceback" not in result.output
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows forbids these names")
 def test_hostile_file_name_cannot_control_the_terminal(run, number, make_file):
     result = run("add", number, make_file("a\x1b[31m[bold]\u202egnp.exe", samples.pe()))
     assert "\x1b" not in result.output

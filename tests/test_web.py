@@ -8,6 +8,7 @@ from typer.testing import CliRunner
 
 from tracestatics import cli, samples
 from tracestatics.errors import AnalysisError
+from tracestatics.intake import discard
 from tracestatics.web import app as web_app
 from tracestatics.web import jobs, server
 from tracestatics.workspace import Workspace
@@ -371,7 +372,7 @@ def test_malformed_position_is_refused(client, filled, at):
 
 def test_missing_stored_file_does_not_break_the_page(client, filled, settings):
     (stored,) = settings.evidence_dir.rglob("E002.evidence")
-    stored.unlink()
+    discard(stored)
     for address in (f"{filled}?open=E002", f"{filled}/evidence/E002"):
         answer = client.get(address)
         assert answer.status_code == 200

@@ -24,7 +24,7 @@ from tracestatics.hexview import (
     window_start,
 )
 from tracestatics.identify import Identification
-from tracestatics.intake import AcquiredFile, acquire, acquire_upload
+from tracestatics.intake import AcquiredFile, acquire, acquire_upload, discard
 from tracestatics.isolation import run_isolated
 from tracestatics.presentation import readable_details
 
@@ -212,7 +212,7 @@ class Workspace:
                 )
                 self._log(case, actor or case.examiner, custody.EVIDENCE_RECEIVED, label, received)
         except BaseException:
-            stored.unlink(missing_ok=True)
+            discard(stored)
             raise
         return self.identify_evidence(case.number, label, actor)
 
@@ -446,7 +446,7 @@ class Workspace:
                     },
                 )
         except BaseException:
-            Path(draft).unlink(missing_ok=True)
+            discard(Path(draft))
             raise
         return self.list_reports(case.number)[-1]
 

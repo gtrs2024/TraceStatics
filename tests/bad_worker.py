@@ -23,6 +23,8 @@ def use_memory(_path: Path, _name: str) -> dict:
 
 
 def crash(_path: Path, _name: str) -> dict:
+    if sys.platform == "win32":
+        os._exit(0xC0000005 - 2**32)  # How Windows reports a program that crashed.
     os.kill(os.getpid(), signal.SIGKILL)
     return {}
 

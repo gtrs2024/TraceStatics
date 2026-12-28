@@ -1,6 +1,7 @@
 import hashlib
 import os
 import stat
+import sys
 
 import pytest
 
@@ -35,7 +36,8 @@ def test_copy_is_identical_read_only_and_leaves_the_original_alone(make_file, st
 
     assert acquired.working_copy.read_bytes() == content
     assert acquired.hashes.sha256 == hashlib.sha256(content).hexdigest()
-    assert stat.S_IMODE(acquired.working_copy.stat().st_mode) == 0o400
+    mode = stat.S_IMODE(acquired.working_copy.stat().st_mode)
+    assert mode == (0o444 if sys.platform == "win32" else 0o400)
     assert source.read_bytes() == content
     assert (after.st_mtime_ns, after.st_mode) == (before.st_mtime_ns, before.st_mode)
 

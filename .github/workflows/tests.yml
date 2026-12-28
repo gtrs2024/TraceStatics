@@ -16,12 +16,15 @@ jobs:
       fail-fast: false
       matrix:
         system: [macos-latest, ubuntu-latest, windows-latest]
+        python: ["3.13"]
+        include:
+          - {system: ubuntu-latest, python: "3.12"}
     runs-on: ${{ matrix.system }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python }}
           cache: pip
       - run: pip install -e ".[dev]"
       - run: ruff check .

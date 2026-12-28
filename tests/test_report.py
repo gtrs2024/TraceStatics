@@ -1,6 +1,7 @@
 import dataclasses
 import io
 import json
+import os
 import sqlite3
 from importlib import resources
 
@@ -11,6 +12,7 @@ from PIL import Image
 from tracestatics import custody, database, presentation, report, samples
 from tracestatics.errors import IntakeError, NotFoundError, TraceStaticsError
 from tracestatics.findings import Evidence, Finding, Severity
+from tracestatics.intake import discard
 from tracestatics.workspace import Workspace
 
 MACRO = {"M": 'Sub AutoOpen()\nShell "calc.exe"\nEnd Sub'}
@@ -75,7 +77,7 @@ def test_missing_or_changed_reports_are_noticed(workspace, case):
     changed = workspace.open_report(case.number, first.label)
     changed.chmod(0o600)
     changed.write_bytes(b"other")
-    workspace.open_report(case.number, second.label).unlink()
+    discard(workspace.open_report(case.number, second.label))
     result = workspace.verify_case(case.number)
     assert [len(check.problems) for check in result.reports] == [1, 1]
     assert not result.intact
@@ -344,6 +346,7 @@ def test_dates_outside_the_picture_and_long_timelines(workspace, make_file, prin
         workspace.analyze_evidence(case.number, item.label)
     workspace.create_report(case.number)
     assert len(printed["timeline"]["dates"]) == 4
-    assert printed["timeline"]["dates_left_out"] == 4
+    file_created_is_known = hasattr(os.stat(__file__), "st_birthtime")  # Not on Linux.
+    assert printed["timeline"]["dates_left_out"] == (4 if file_created_is_known else 2)
     assert printed["timeline"]["chart"]["rows_left_out"] == 1
     assert printed["timeline"]["chart"]["outside"] == 1

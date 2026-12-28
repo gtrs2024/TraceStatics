@@ -9,6 +9,7 @@ import pytest
 from tracestatics import custody, database, samples
 from tracestatics import workspace as workspace_module
 from tracestatics.errors import AnalysisError, IntakeError, NotFoundError, TraceStaticsError
+from tracestatics.intake import discard
 from tracestatics.workspace import Workspace
 
 
@@ -117,7 +118,7 @@ def test_changed_evidence_file_is_detected(workspace, case, item):
 
 
 def test_missing_evidence_file_is_detected(workspace, case, item):
-    workspace.evidence_path(case, "E001").unlink()
+    discard(workspace.evidence_path(case, "E001"))
     assert workspace.verify_case(case.number).evidence[0].problems == [
         "The stored file is missing."
     ]

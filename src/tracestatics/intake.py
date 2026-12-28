@@ -7,6 +7,7 @@ is being written and once by reading it back, so a bad copy is never accepted.
 import os
 import stat
 import tempfile
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import BinaryIO
@@ -34,13 +35,15 @@ def acquire(source: Path, destination_dir: Path, max_bytes: int) -> AcquiredFile
     try:
         source_fd = os.open(source, flags)
     except OSError as error:
+        if source.is_dir():  # Windows does not open folders at all.
+            raise IntakeError(_not_a_file(source.name, "a folder")) from error
         raise IntakeError(f"Cannot open {source.name!r}: {error.strerror}.") from error
 
     before = os.fstat(source_fd)
     if not stat.S_ISREG(before.st_mode):
         os.close(source_fd)
         kind = "a folder" if stat.S_ISDIR(before.st_mode) else "not a regular file"
-        raise IntakeError(f"{source.name!r} is {kind}. Only files can be added as evidence.")
+        raise IntakeError(_not_a_file(source.name, kind))
 
     with os.fdopen(source_fd, "rb") as reader:
         if before.st_size > max_bytes:
@@ -52,7 +55,7 @@ def acquire(source: Path, destination_dir: Path, max_bytes: int) -> AcquiredFile
             before.st_mtime_ns,
             before.st_size,
         ):
-            copy_path.unlink(missing_ok=True)
+            discard(copy_path)
             raise IntakeError(f"{source.name!r} changed while it was being copied. Try again.")
 
     created = getattr(before, "st_birthtime", None)
@@ -106,9 +109,20 @@ def _verified_copy(
         if hash_file(copy_path) != hashes:
             raise IntakeError(f"The working copy of {name!r} does not match it.")
     except BaseException:
-        copy_path.unlink(missing_ok=True)
+        discard(copy_path)
         raise
     return copy_path, hashes
+
+
+def discard(copy: Path) -> None:
+    """Delete a file that TraceStatics made itself. Windows refuses while it is read-only."""
+    with suppress(FileNotFoundError):
+        copy.chmod(0o600)
+        copy.unlink()
+
+
+def _not_a_file(name: str, kind: str) -> str:
+    return f"{name!r} is {kind}. Only files can be added as evidence."
 
 
 def _too_large(name: str, max_bytes: int) -> str:
