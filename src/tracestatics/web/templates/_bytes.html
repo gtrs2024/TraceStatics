@@ -1,0 +1,24 @@
+{% set bytes, view = details.bytes, details.view %}
+<section id="bytes" class="bytes">
+  <header><h3>Bytes</h3><p class="data">{% if bytes.rows %}{{ "{:,}".format(bytes.start) }} to {{ "{:,}".format(bytes.end - 1) }} of {{ "{:,}".format(bytes.size) }}{% endif %}</p></header>
+  {% if details.bytes_problem %}<p class="problem">{{ details.bytes_problem }}</p>
+  {% elif not bytes.rows %}<p class="note">The file is empty.</p>
+  {% else %}
+  <div class="hex ink" tabindex="0" role="region" aria-label="File content as hexadecimal">
+    {% for offset, runs in bytes.rows %}
+    <div class="hex-row"><span class="offset">{{ offset }}</span><span class="values">{% for run in runs %}<span class="{{ run.style }}">{{ run.hex }}</span>{{ " " if not loop.last }}{% endfor %}</span><span class="text">{% for run in runs %}<span class="{{ run.style }}">{{ run.text }}</span>{% endfor %}</span></div>
+    {% endfor %}
+  </div>
+  <div class="hex-tools">
+    <ul class="marks">
+      {% for mark in bytes.marks[:6] %}
+      <li><a class="mark-{{ mark.level }}" href="{{ view.to(at=window_before(mark.offset)) }}#bytes"><span class="swatch"></span>{{ mark.name }}<span class="data">{{ "{:,}".format(mark.offset) }}</span></a></li>
+      {% endfor %}
+    </ul>
+    <p class="paging">
+      {% if bytes.previous is not none %}<a href="{{ view.to(at=bytes.previous) }}#bytes">Previous</a>{% endif %}
+      {% if bytes.following is not none %}<a href="{{ view.to(at=bytes.following) }}#bytes">Next</a>{% endif %}
+    </p>
+  </div>
+  {% endif %}
+</section>

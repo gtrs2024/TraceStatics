@@ -1,0 +1,20 @@
+{# One file, beside the list. #}
+{% set item = details.item %}
+{% set page = "/cases/" ~ case.number ~ "/evidence/" ~ item.label %}
+<header>
+  <div class="exhibit">{{ parts.tag(item.label) }}<h2>{{ item.original_name }}</h2></div>
+  <div class="tools">
+    <button class="tool needs-script" type="button" data-copy="{{ item.sha256 }}" data-copied="SHA-256 of {{ item.label }} copied" aria-label="Copy SHA-256" title="Copy SHA-256 (C)">{{ parts.icon("copy") }}</button>
+    <a class="tool" href="{{ page }}" aria-label="Open the full page" title="Open the full page (Enter)">{{ parts.icon("expand") }}</a>
+    <a class="tool" href="{{ view.to(open='', at=0) }}" aria-label="Close" title="Close (Esc)" data-close>{{ parts.icon("close") }}</a>
+  </div>
+</header>
+<div class="scroll" id="inspector-scroll" data-keep-scroll="{{ item.label }}" tabindex="0" role="region" aria-label="Details of {{ item.label }}">
+  {% include "_verdict.html" %}
+  {% include "_bytes.html" %}
+  {% include "_connections.html" %}
+  {% include "_findings.html" %}
+  {% include "_dates.html" %}
+  {% include "_identity.html" %}
+  {% include "_claims.html" %}
+</div>

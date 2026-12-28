@@ -1,0 +1,11 @@
+<div id="case-details" class="sheet" popover role="dialog" aria-labelledby="details-title">
+  <h2 id="details-title">{{ case.title }}</h2>
+  <dl class="tiles">
+    <div><dt>Case</dt><dd class="data">{{ case.number }}</dd></div>
+    <div><dt>Opened</dt><dd class="data">{{ case.created_at|time }}</dd></div>
+    <div class="full"><dt>Examiner</dt><dd>{{ case.examiner }}</dd></div>
+    {% if case.description %}<div class="full"><dt>Background</dt><dd>{% for line in case.description.splitlines() if line.strip() %}<p>{{ line }}</p>{% endfor %}</dd></div>{% endif %}
+  </dl>
+  <p class="note">Sealed in the custody log, so these cannot be edited.</p>
+  <p class="buttons"><button class="quiet" type="button" popovertarget="case-details" popovertargetaction="hide">Close</button></p>
+</div>

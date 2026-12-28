@@ -1,0 +1,15 @@
+{% set history = details.timeline %}
+<section class="dates" id="dates">
+  <header><h3>Dates</h3><p><a href="/cases/{{ case.number }}/timeline">Whole timeline</a></p></header>
+  {{ parts.contradictions(history.contradictions) }}
+  <ol class="moments">
+    {% for moment in history.moments[:30] %}
+    <li class="{{ 'disputed' if moment in history.disputed }}">
+      <svg class="source" viewBox="0 0 16 16" aria-hidden="true">{{ parts.date_mark(moment.source, 8, 8, moment in history.disputed) }}</svg>
+      <span class="data">{{ moment.clock_text }}{% if not moment.zone_known %}<span class="sub">zone not known</span>{% endif %}</span>
+      <span>{{ moment.event }}<span class="sub">{{ source_names[moment.source] }}{% if moment.part %}: {{ moment.part|trail|join(", ") }}{% endif %}</span></span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if history.moments|length > 30 %}<p class="note">{{ history.moments|length - 30 }} more are not shown here.</p>{% endif %}
+</section>

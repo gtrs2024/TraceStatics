@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}New case{% endblock %}
+{% block where %}<strong>New case</strong>{% endblock %}
+{% block content %}
+<h1>New case</h1>
+{% if problem %}<p class="problem" role="alert">{{ problem }}</p>{% endif %}
+<form class="fields" method="post" action="/new-case">
+  <label for="title">Case title</label>
+  <input id="title" name="title" value="{{ values.title }}" maxlength="300" required autofocus>
+  <label for="examiner">Examiner</label>
+  <p class="hint" id="examiner-hint">The person responsible. This name goes in the custody log and the report.</p>
+  <input id="examiner" name="examiner" value="{{ values.examiner }}" maxlength="300" required aria-describedby="examiner-hint">
+  <label for="description">Background (optional)</label>
+  <p class="hint" id="description-hint">Where the files came from and what you were asked to find out.</p>
+  <textarea id="description" name="description" rows="5" maxlength="10000" aria-describedby="description-hint">{{ values.description }}</textarea>
+  <p class="note">These details are sealed in the custody log, so they cannot be edited later.</p>
+  <button>Create case</button>
+</form>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% set analysis = details.item.analysis %}
+{% if analysis and analysis.metadata %}
+<section class="claims">
+  <h3>What the file says about itself</h3>
+  <p class="note">These details are easy to fake. Treat them as claims, not proof.</p>
+  <dl class="tiles">{% for entry in analysis.metadata %}<div><dt>{{ entry.name }}</dt><dd>{{ entry.value }}{% if entry.part %}<span class="sub">{{ entry.part|trail|join(", ") }}</span>{% endif %}</dd></div>{% endfor %}</dl>
+</section>
+{% endif %}
+{% if details.links %}
+<section class="links">
+  <h3>Links and addresses</h3>
+  <p class="note">Rewritten so that nobody opens one by accident.</p>
+  <ul class="evidence">
+    {% for link in details.links %}<li><code>{{ defang_link(link.kind, link.value) }}</code>{{ parts.location(link.evidence[0]) }}{% if link.note %}<span class="sub">{{ link.note }}</span>{% endif %}</li>{% endfor %}
+  </ul>
+  {% if details.links_left_out %}<p class="note">{{ "{:,}".format(details.links_left_out) }} more are not shown.</p>{% endif %}
+</section>
+{% endif %}

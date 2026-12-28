@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Custody log{% endblock %}
+{% block where %}<a href="/cases/{{ case.number }}">{{ case.title }}</a><span class="data">{{ case.number }}</span>{% endblock %}
+{% block content %}
+<h1>Custody log</h1>
+<p class="lead">Each entry's hash also covers the entry before it, so changing an old entry breaks every link after it.</p>
+{{ parts.log_table(log) }}
+{% endblock %}

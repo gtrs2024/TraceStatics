@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not cases %}
+<h1>Open a case to start</h1>
+<p class="lead">A case holds the files you examine, what was found in them, and a sealed record of every step.</p>
+<p><a class="button" href="/new-case">{{ parts.icon("plus") }}New case</a></p>
+{% else %}
+{% if urgent %}
+<h1>{{ urgent|length }} {{ "file needs" if urgent|length == 1 else "files need" }} examining before anyone opens {{ "it" if urgent|length == 1 else "them" }}</h1>
+<ul class="urgent">
+  {% for entry in urgent[:8] %}
+  <li>
+    <a href="/cases/{{ entry.case.number }}?open={{ entry.item.label }}">
+      {{ parts.tag(entry.item.label) }}{{ parts.icon(entry.item|category) }}
+      <span class="what"><strong>{{ entry.item.original_name }}</strong><span class="sub">{{ entry.item.analysis|reason }}</span></span>
+      <span class="from">{{ entry.case.title }}</span>
+      {{ parts.level_mark("high") }}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% if urgent|length > 8 %}<p class="note">{{ urgent|length - 8 }} more are listed in their cases.</p>{% endif %}
+{% else %}
+<h1>No file is rated high</h1>
+{% endif %}
+
+<div class="heading"><h2>Cases</h2><a class="button" href="/new-case">{{ parts.icon("plus") }}New case</a></div>
+<div class="wide">
+<table class="cases">
+  <thead><tr><th>Case</th><th>Files</th><th>Examiner</th><th>Opened</th></tr></thead>
+  <tbody>
+    {% for entry in cases %}
+    <tr>
+      <td><a class="main-link" href="/cases/{{ entry.case.number }}">{{ entry.case.title }}</a><span class="sub data">{{ entry.case.number }}</span></td>
+      <td>
+        {% if entry["items"] %}
+        <span class="rack">{% for item in entry["items"][:24] %}<a class="cell level-{{ item.analysis|level }}" href="/cases/{{ entry.case.number }}?open={{ item.label }}" data-tip="{{ item.original_name }}" data-tip-more="{{ item.label }}, {{ level_names[item.analysis|level]|lower }}"><span class="hidden">{{ item.label }}, {{ level_names[item.analysis|level] }}</span></a>{% endfor %}</span>
+        {% endif %}
+        <span class="sub">{{ summary(entry["items"]) }}</span>
+      </td>
+      <td>{{ entry.case.examiner }}</td>
+      <td class="data">{{ entry.case.created_at[:10] }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

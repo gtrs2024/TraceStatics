@@ -1,0 +1,17 @@
+{% set item, analysis = details.item, details.item.analysis %}
+<section class="verdict">
+  <p class="headline" role="status">
+    {% if details.is_pending %}{{ parts.item_level(item, pending, failures) }} This page updates by itself.
+    {% elif analysis is none %}{{ parts.item_level(item, pending, failures) }}
+    {% else %}{{ parts.level_mark(analysis|level) }} <strong>{{ (analysis|reason) or no_signs }}</strong>{% endif %}
+  </p>
+  {% if details.timeline.contradictions %}<p><a class="flag" href="#dates">{{ parts.icon("clock") }}Dates contradict each other</a></p>{% endif %}
+  {% if details.failure and not details.is_pending %}<p class="problem">The last analysis failed. {{ details.failure }}</p>{% endif %}
+  {% if not details.is_pending %}
+  <form class="again" method="post" action="/cases/{{ case.number }}/analysis">
+    <input type="hidden" name="label" value="{{ item.label }}">
+    <button class="{{ 'quiet' if analysis }}">{{ "Analyze again" if analysis else "Analyze" }}</button>
+    {% if analysis %}<span class="note">Examined {{ parts.many(analysis.parts_examined, "part", "parts") }} with {{ analysis.rule_count }} YARA rules.</span>{% endif %}
+  </form>
+  {% endif %}
+</section>

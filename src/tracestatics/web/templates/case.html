@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}{{ case.title }}{% endblock %}
+{% block head %}{% if pending %}<noscript><meta http-equiv="refresh" content="3"></noscript>{% endif %}{% endblock %}
+{% block layout %}workbench{% endblock %}
+{% block where %}<h1>{{ case.title }}</h1><span class="data">{{ case.number }}</span>{% endblock %}
+{% block actions %}
+<button class="tool-text" type="button" popovertarget="add-files" title="Add files">{{ parts.icon("plus") }}<span>Add files</span></button>
+{% if items %}<button class="tool-text strong" type="button" popovertarget="new-report" title="Create report">{{ parts.icon("report") }}<span>Create report</span></button>{% endif %}
+{% endblock %}
+{% block content %}
+{% set home = "/cases/" ~ case.number %}
+<div class="stage" data-live="{{ home }}">
+{% if problems %}
+<div class="problem" role="alert">{% for problem in problems %}<p>{{ problem }}</p>{% endfor %}</div>
+{% endif %}
+{% if done %}
+<p class="notice" role="status">{{ parts.icon("report") }}<span>Report {{ done.label }} is ready. Its hash is in the custody log.</span><a class="button" href="{{ home }}/reports/{{ done.label }}" target="_blank">Open report {{ done.label }}</a></p>
+{% endif %}
+
+{% if items %}
+<section id="sign-map" class="sign-map" data-region aria-labelledby="map-title">
+  <header><h2 id="map-title">Signs by file</h2><p>{{ map.headline }}{% if map.left_out %}. Showing the {{ map.items|length }} most serious files{% endif %}</p></header>
+  <div class="wide">
+  <table>
+    <tbody>
+      {% for kind, name, cells in map.rows %}
+      <tr>
+        <th scope="row"><a href="{{ view.to(q='sign:' ~ kind) }}">{{ name }}</a></th>
+        {% for cell in cells %}
+        <td>{% if cell.findings %}<a class="cell level-{{ cell.level }}" href="{{ view.to(open=cell.item.label, at=0) }}#{{ cell.findings[0].code }}" data-tip="{{ cell.findings[0].title }}" data-tip-more="{{ level_names[cell.level] }}, {{ cell.item.label }} {{ cell.item.original_name }}{% if cell.findings|length > 1 %}, and {{ cell.findings|length - 1 }} more{% endif %}"><span class="hidden">{{ cell.item.label }}: {{ cell.findings[0].title }}, {{ level_names[cell.level] }}</span></a>{% else %}<span class="cell"></span>{% endif %}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><td></td>{% for item in map.items %}<th scope="col" class="{{ 'here' if details and details.item.label == item.label }}">{% if map.items|length <= 24 or loop.index0 % 5 == 0 %}{{ item.label }}{% else %}<span class="hidden">{{ item.label }}</span>{% endif %}</th>{% endfor %}</tr></tfoot>
+  </table>
+  </div>
+  <p class="key">{% for level in ("high", "medium", "low") %}<span><span class="cell level-{{ level }}"></span>{{ level_names[level] }}</span>{% endfor %}</p>
+</section>
+{% endif %}
+
+{% if items %}
+<form class="filter" action="{{ home }}" role="search">
+  {{ parts.icon("filter") }}
+  <input type="text" name="q" value="{{ view.q }}" maxlength="300" aria-label="Filter files" placeholder="Filter by name, hash, level:, type:, sign:, link:" autocomplete="off" spellcheck="false">
+  {% if view.sort %}<input type="hidden" name="sort" value="{{ view.sort }}">{% endif %}
+  <kbd>/</kbd>
+</form>
+{% endif %}
+
+<section id="files" class="files" data-region {{ "data-pending" if pending }} aria-label="Files">
+  {% if items %}
+  <p class="chips">
+    {% for words in ("level:high", "type:document", "type:executable", "sign:runs", "sign:downloads", "sign:hidden") %}
+    <a href="{{ view.to(q='' if view.q == words else words) }}" {% if view.q == words %}aria-current="true"{% endif %}>{{ words }}</a>
+    {% endfor %}
+  </p>
+  <div class="scroll" id="list-scroll" data-keep-scroll="{{ view.q }} {{ view.sort }}">
+  <table>
+    <thead><tr>
+      {% for name, heading in (("item", "Item"), ("name", "File"), ("level", "Level"), ("type", "Type"), ("modified", "Modified (UTC)"), ("", "SHA-256"), ("size", "Size")) %}
+      {% set sorted = (view.sort or "level").removeprefix("-") == name %}
+      {# The level column starts with the most serious, so its first order is the falling one. #}
+      {% set falling = view.sort.startswith("-") != (name == "level") %}
+      <th scope="col" class="col-{{ name or 'hash' }}" {% if sorted %}aria-sort="{{ 'descending' if falling else 'ascending' }}"{% endif %}>{% if name %}<a href="{{ view.sorted_by(name) }}">{{ heading }}</a>{% else %}{{ heading }}{% endif %}</th>
+      {% endfor %}
+    </tr></thead>
+    <tbody>
+      {% for item in listed %}
+      <tr {% if details and details.item.label == item.label %}class="ink selected{{ ' by-itself' if view.open is none }}"{% endif %} data-item="{{ item.label }}">
+        <td class="col-item">{{ parts.tag(item.label) }}</td>
+        <td class="col-name"><a class="row-link" id="row-{{ item.label }}" href="{{ view.to(open=item.label, at=0) }}" data-page="{{ home }}/evidence/{{ item.label }}" data-hash="{{ item.sha256 }}">{{ parts.icon(item|category) }}<span><strong>{{ item.original_name }}</strong><span class="sub">{{ (item.analysis|reason) or (item.identification.label if item.identification else "Type could not be determined") }}</span>{% if timelines[item.label].contradictions %}<span class="sub flag">{{ parts.icon("clock") }}Dates contradict each other</span>{% endif %}</span></a></td>
+        <td class="col-level">{{ parts.item_level(item, pending, failures) }}</td>
+        <td class="col-type">{{ item.identification.label if item.identification else "Unknown" }}</td>
+        <td class="col-modified data">{{ (item.source_modified_at|time).removesuffix(" UTC") }}</td>
+        <td class="col-hash data">{{ item.sha256[:6] }}…{{ item.sha256[-4:] }}</td>
+        <td class="col-size data">{{ (item.size_bytes|size).partition(" (")[0] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if not listed %}<p class="nothing">No file matches this filter. <a href="{{ view.to(q='') }}">Show all files</a></p>{% endif %}
+  </div>
+  {% set waiting = items|rejectattr("analysis")|list %}
+  <footer class="status">
+    <p role="status">{% if pending %}Analyzing. {{ parts.many(pending|length, "file", "files") }} left. This page updates by itself.{% elif view.q %}{{ listed|length }} of {{ parts.many(items|length, "file", "files") }} shown.{% else %}{{ summary(items) }}{% endif %}</p>
+    {% if waiting and not pending %}
+    <form method="post" action="{{ home }}/analysis"><button class="quiet">Analyze {{ parts.many(waiting|length, "file", "files") }}</button></form>
+    {% endif %}
+    <p class="keys needs-script"><span><kbd>J</kbd><kbd>K</kbd> Move</span><span><kbd>Enter</kbd> Full page</span><span><kbd>C</kbd> Copy hash</span></p>
+  </footer>
+  {% else %}
+  <div class="empty">
+    <h2>Add the first file to examine</h2>
+    <p>It is copied, never changed and never run.</p>
+    <button type="button" popovertarget="add-files">{{ parts.icon("plus") }}Add files</button>
+    {% if case.description %}<div class="about">{% for line in case.description.splitlines() if line.strip() %}<p>{{ line }}</p>{% endfor %}</div>{% endif %}
+  </div>
+  {% endif %}
+</section>
+</div>
+
+<div id="inspector" class="inspector{{ ' by-itself' if view.open is none }}" data-region {% if not details %}hidden{% endif %}>
+  {% if details %}{% include "_inspector.html" %}{% endif %}
+</div>
+{% endblock %}
+
+{% block after %}
+{% set home = "/cases/" ~ case.number %}
+<div id="add-files" class="sheet" popover role="dialog" aria-labelledby="add-title">
+  <h2 id="add-title">Add files</h2>
+  <form method="post" action="{{ home }}/evidence" enctype="multipart/form-data" data-upload>
+    <label class="drop" for="files-input"><strong>Choose files, or drop them anywhere on the page</strong>
+      <input id="files-input" type="file" name="files" multiple required>
+    </label>
+    <input type="hidden" name="modified" value="">
+    <p class="note">Up to 100 MB each. A browser does not reveal where a file was stored. If that matters, use <code>tracestatics add</code>, which also records the path.</p>
+    <p class="buttons"><button class="quiet" type="button" popovertarget="add-files" popovertargetaction="hide">Cancel</button><button data-busy="Adding files">Add files</button></p>
+  </form>
+</div>
+{% if items %}
+<div id="new-report" class="sheet" popover role="dialog" aria-labelledby="report-title" {{ "data-show" if conclusion }}>
+  <h2 id="report-title">Create report</h2>
+  <form method="post" action="{{ home }}/reports">
+    <label for="conclusion">Your conclusion (optional)</label>
+    <p class="hint" id="conclusion-hint">Printed in the report as your own words.</p>
+    <textarea id="conclusion" name="conclusion" rows="6" maxlength="10000" aria-describedby="conclusion-hint" autofocus>{{ conclusion }}</textarea>
+    <p class="note">Every file is hashed again first, and the result is printed in the report.</p>
+    <p class="buttons"><button class="quiet" type="button" popovertarget="new-report" popovertargetaction="hide">Cancel</button><button data-busy="Creating report">Create report</button></p>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

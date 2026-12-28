@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tracestatics"
+version = "1.0.0"
+description = "Examines suspicious files without executing them and produces evidence-backed investigation reports."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "jinja2>=3.1.6",
+    "olefile>=0.47",
+    "oletools>=0.60.2",
+    "pikepdf>=9.4",
+    "pillow>=11",
+    "python-multipart>=0.0.18",
+    "typer>=0.15",
+    "typst>=0.14",
+    "uvicorn>=0.32",
+    "yara-x>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx2>=2.0",
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+[project.scripts]
+tracestatics = "tracestatics.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tracestatics = ["report.typ", "rules/*.yar", "web/templates/*.html", "web/static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning:oletools.*"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S311", "S603", "S608"]

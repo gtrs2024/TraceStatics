@@ -1,0 +1,56 @@
+{# Search and commands. The script filters this list and moves through it with the keyboard. #}
+<div id="palette" popover role="dialog" aria-label="Search and commands">
+  <input type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-label="Search files, filters and actions" placeholder="Search files, filters and actions" autocomplete="off" spellcheck="false" autofocus>
+  <div id="palette-list" role="listbox" aria-label="Results">
+    {% if case is defined %}
+    {% set home = "/cases/" ~ case.number %}
+    <div role="group" aria-label="Files">
+      <p>Files</p>
+      {% for item in items[:300] %}
+      <a role="option" tabindex="-1" href="{{ View(home, open=item.label).to() }}">{{ parts.icon(item|category) }}<span>{{ item.original_name }}</span><span class="aside">{{ item.label }}, {{ level_names[item.analysis|level]|lower }}</span></a>
+      {% endfor %}
+    </div>
+    <div role="group" aria-label="Filters">
+      <p>Filters</p>
+      {% for level in ("high", "medium", "low", "none", "unknown") if levels[level] %}
+      <a class="level-{{ level }}" role="option" tabindex="-1" href="{{ View(home, q='level:' ~ level).to() }}">{{ parts.bars(level) }}<span>Show files: {{ level_names[level]|lower }}</span><span class="aside">level:{{ level }}</span></a>
+      {% endfor %}
+      {% for category, name in category_names.items() if categories[category] %}
+      <a role="option" tabindex="-1" href="{{ View(home, q='type:' ~ category).to() }}">{{ parts.icon(category) }}<span>Show {{ name|lower }}</span><span class="aside">type:{{ category }}</span></a>
+      {% endfor %}
+    </div>
+    <div role="group" aria-label="Actions">
+      <p>Actions</p>
+      {% if listed is defined %}
+      <button role="option" tabindex="-1" type="button" popovertarget="add-files">{{ parts.icon("plus") }}<span>Add files</span></button>
+      {% if items %}<button role="option" tabindex="-1" type="button" popovertarget="new-report">{{ parts.icon("report") }}<span>Create a report</span></button>{% endif %}
+      {% else %}
+      <a role="option" tabindex="-1" href="{{ home }}">{{ parts.icon("cases") }}<span>All evidence of this case</span></a>
+      {% endif %}
+      <button role="option" tabindex="-1" type="button" popovertarget="case-details">{{ parts.icon("other") }}<span>Case details</span></button>
+      <a role="option" tabindex="-1" href="{{ home }}/timeline">{{ parts.icon("clock") }}<span>Open the timeline</span></a>
+      <a role="option" tabindex="-1" href="{{ home }}/log">{{ parts.icon("log") }}<span>Open the custody log</span></a>
+      <button role="option" tabindex="-1" type="button" data-theme-switch>{{ parts.icon("moon") }}<span>Switch between light and dark</span><kbd>D</kbd></button>
+      <a role="option" tabindex="-1" href="/">{{ parts.icon("cases") }}<span>All cases</span></a>
+      <a role="option" tabindex="-1" href="/new-case">{{ parts.icon("plus") }}<span>New case</span></a>
+    </div>
+    {% else %}
+    {% if cases is defined and cases %}
+    <div role="group" aria-label="Cases">
+      <p>Cases</p>
+      {% for entry in cases[:300] %}
+      <a role="option" tabindex="-1" href="/cases/{{ entry.case.number }}">{{ parts.icon("cases") }}<span>{{ entry.case.title }}</span><span class="aside">{{ entry.case.number }}</span></a>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div role="group" aria-label="Actions">
+      <p>Actions</p>
+      <a role="option" tabindex="-1" href="/new-case">{{ parts.icon("plus") }}<span>New case</span></a>
+      <a role="option" tabindex="-1" href="/">{{ parts.icon("cases") }}<span>All cases</span></a>
+      <button role="option" tabindex="-1" type="button" data-theme-switch>{{ parts.icon("moon") }}<span>Switch between light and dark</span><kbd>D</kbd></button>
+    </div>
+    {% endif %}
+    <p class="nothing" hidden>Nothing matches.</p>
+  </div>
+  <p class="keys"><span><kbd>↑</kbd><kbd>↓</kbd> Move</span><span><kbd>Enter</kbd> Run</span><span><kbd>Esc</kbd> Close</span></p>
+</div>

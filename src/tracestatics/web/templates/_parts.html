@@ -1,0 +1,129 @@
+{# Pieces used on several pages. #}
+
+{% set icons = {
+  "archive": '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v2m0 2v2m0 2v2m-1.5 0h3v3h-3z"/>',
+  "cases": '<path d="M12 4 4 8l8 4 8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>',
+  "clock": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.5 2"/>',
+  "close": '<path d="m6 6 12 12M18 6 6 18"/>',
+  "copy": '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/>',
+  "document": '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+  "email": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  "executable": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18M7 12l2.5 2L7 16m5 0h4"/>',
+  "expand": '<path d="M14 4h6v6M20 4l-8 8M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/>',
+  "filter": '<path d="M4 7h16M7 12h10M10 17h4"/>',
+  "globe": '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17c-5-5-5-12 0-17"/>',
+  "image": '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4 4"/>',
+  "log": '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+  "media": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+  "menu": '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  "moon": '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  "other": '<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>',
+  "part": '<path d="M12 3 4 7.5v9L12 21l8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  "plus": '<path d="M12 5v14M5 12h14"/>',
+  "report": '<path d="M6 3h8l4 4v14H6zM14 3v4h4m-9 9 2 2 4-4.5"/>',
+  "script": '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
+  "search": '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  "shield": '<path d="M12 3 5 6v5c0 5 3 8 7 10c4-2 7-5 7-10V6zM9 12l2 2 4-4.5"/>',
+  "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4"/>',
+  "text": '<path d="M5 6h14M5 10h14M5 14h14M5 18h8"/>',
+  "warning": '<path d="M12 4 2.5 20h19zM12 10v4.5m0 2.5v.5"/>',
+} %}
+
+{% macro icon(name) %}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">{{ icons[name]|safe }}</svg>
+{% endmacro %}
+
+{% macro bars(level) %}
+<svg class="bars" viewBox="0 0 14 14" aria-hidden="true">
+  <rect x="0" y="9" width="4" height="5" class="{{ 'on' if level in ('low', 'medium', 'high') }}"/>
+  <rect x="5" y="5" width="4" height="9" class="{{ 'on' if level in ('medium', 'high') }}"/>
+  <rect x="10" y="0" width="4" height="14" class="{{ 'on' if level == 'high' }}"/>
+</svg>
+{% endmacro %}
+
+{% macro level_mark(level) %}
+<span class="level level-{{ level }}">{{ bars(level) }}{{ level_names[level] }}</span>
+{% endmacro %}
+
+{% macro item_level(item, pending, failures) %}
+{% if item.label in pending %}<span class="level level-unknown working">Analyzing</span>
+{% elif item.label in failures and not item.analysis %}<span class="level level-failed">{{ icon("warning") }}Analysis failed</span>
+{% else %}{{ level_mark(item.analysis|level) }}{% endif %}
+{% endmacro %}
+
+{% macro tag(label) %}
+<span class="tag">{{ label }}</span>
+{% endmacro %}
+
+{% macro location(entry, view=none) %}
+{% if entry.part or entry.offset is not none %}
+<span class="location">
+  {% for name in entry.part|trail %}<span class="step">{{ name }}</span>{% endfor %}
+  {% if entry.offset is not none %}
+  {% if view and not entry.part %}<a class="step" href="{{ view.to(at=window_before(entry.offset)) }}#bytes">byte {{ "{:,}".format(entry.offset) }}</a>
+  {% else %}<span class="step">byte {{ "{:,}".format(entry.offset) }}</span>{% endif %}
+  {% endif %}
+</span>
+{% endif %}
+{% endmacro %}
+
+{% macro place(node) %}
+<li>
+  <span class="place">{{ node.name }}</span>
+  {% if node.findings %}
+  <ul class="signs">
+    {% for finding in node.findings %}
+    <li><a class="level-{{ finding.severity }}" href="#{{ finding.code }}">{{ bars(finding.severity) }}{{ finding.title }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if node.inside %}
+  <ul class="inside">{% for child in node.inside.values() %}{{ place(child) }}{% endfor %}</ul>
+  {% endif %}
+</li>
+{% endmacro %}
+
+{# Dates that cannot all be true. Marked in black: this is about trust, not danger. #}
+{% macro contradictions(found) %}
+{% for item in found %}
+<article class="contradiction">
+  <h4>{{ icon("clock") }}{{ item.title }}</h4>
+  <p>{{ item.why }}</p>
+  <ul class="evidence">
+    {% for fact in item.facts %}
+    <li><code>{{ fact.detail }}</code><span class="location">{% for name in fact.part|trail %}<span class="step">{{ name }}</span>{% endfor %}</span></li>
+    {% endfor %}
+  </ul>
+</article>
+{% endfor %}
+{% endmacro %}
+
+{# The shape says who wrote the date. Black means that it is part of a contradiction. #}
+{% macro date_mark(source, x, y, disputed=false) %}
+{% set size = 5 if disputed else 4 %}
+{% set look = "date-mark from-" ~ source ~ (" disputed" if disputed else "") %}
+{% if source == "recorded" %}<svg x="{{ x }}" y="{{ y }}" overflow="visible"><rect class="{{ look }}" x="{{ -size }}" y="{{ -size }}" width="{{ 2 * size }}" height="{{ 2 * size }}"/></svg>
+{% else %}<circle class="{{ look }}" cx="{{ x }}" cy="{{ y }}" r="{{ size }}"/>{% endif %}
+{% endmacro %}
+
+{% macro log_table(log) %}
+<div class="wide" tabindex="0" role="region" aria-label="Custody log">
+<table class="log">
+  <thead><tr><th>Entry</th><th>Time (UTC)</th><th>By</th><th>Item</th><th>What happened</th><th>Entry hash</th></tr></thead>
+  <tbody>
+    {% for item in log %}
+    <tr>
+      <td class="data">{{ item.seq }}</td>
+      <td class="data">{{ (item.recorded_at|time).removesuffix(" UTC") }}</td>
+      <td>{{ item.actor }}</td>
+      <td>{% if item.evidence_label %}{{ tag(item.evidence_label) }}{% endif %}</td>
+      <td>{{ item|entry }}</td>
+      <td class="hash">{{ item.entry_hash }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endmacro %}
+
+{% macro many(number, one, more) %}{{ "{:,}".format(number) }} {{ one if number == 1 else more }}{% endmacro %}

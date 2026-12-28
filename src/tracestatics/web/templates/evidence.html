@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ details.item.label }} {{ details.item.original_name }}{% endblock %}
+{% block head %}{% if details.is_pending %}<noscript><meta http-equiv="refresh" content="3"></noscript>{% endif %}{% endblock %}
+{% block layout %}single{% endblock %}
+{% block where %}<a href="/cases/{{ case.number }}?open={{ details.item.label }}">{{ case.title }}</a><span class="data">{{ case.number }}</span>{% endblock %}
+{% block content %}
+{% set item, analysis = details.item, details.item.analysis %}
+<div class="exhibit">{{ parts.tag(item.label) }}<h1>{{ item.original_name }}</h1></div>
+<div id="result" class="examined" data-region data-live="/cases/{{ case.number }}/evidence/{{ item.label }}" {{ "data-pending" if details.is_pending }}>
+  <div class="column">
+    {% include "_verdict.html" %}
+    {% if analysis and analysis.findings %}
+    <nav class="trace" aria-label="Where the signs were found">
+      <h3>Where the signs are</h3>
+      <ul>{{ parts.place(root) }}</ul>
+    </nav>
+    {% endif %}
+    {% include "_findings.html" %}
+  </div>
+  <div class="column">
+    {% include "_bytes.html" %}
+    {% include "_connections.html" %}
+    {% include "_dates.html" %}
+    {% include "_identity.html" %}
+    {% include "_claims.html" %}
+  </div>
+</div>
+<section>
+  <h2>History of this item</h2>
+  {{ parts.log_table(history) }}
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% import "_parts.html" as parts with context %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Cases{% endblock %} - TraceStatics</title>
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <script src="/static/app.js" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block layout %}reading{% endblock %}">
+  <a class="skip" href="#content">Skip to content</a>
+  <aside id="sidebar" class="ink" popover aria-label="Navigation">
+    <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h18v24H10l-7-7V11z"/><circle cx="10.5" cy="16" r="2.8"/></svg>TraceStatics</a>
+    {% if case is defined %}{% include "_sidebar.html" %}{% else %}
+    <nav class="menu"><ul>
+      <li><a href="/">{{ parts.icon("cases") }}Cases</a></li>
+      <li><a href="/new-case">{{ parts.icon("plus") }}New case</a></li>
+    </ul></nav>
+    {% endif %}
+    <p class="promise">TraceStatics {{ version }}. Files are read, never run. Everything stays on this computer.</p>
+  </aside>
+  <header class="top">
+    <button class="tool menu-button" type="button" popovertarget="sidebar" aria-label="Open the menu">{{ parts.icon("menu") }}</button>
+    <div class="where">{% block where %}<strong>Cases</strong>{% endblock %}</div>
+    <button class="search needs-script" type="button" popovertarget="palette">{{ parts.icon("search") }}<span>Search or run a command</span><kbd data-command-key>Ctrl K</kbd></button>
+    <div class="actions">
+      {% block actions %}{% endblock %}
+      <button class="tool needs-script" type="button" data-theme-switch aria-label="Dark mode" aria-pressed="false" title="Dark mode (D)">{{ parts.icon("moon") }}{{ parts.icon("sun") }}</button>
+    </div>
+  </header>
+  <main id="content">
+    {% block content %}{% endblock %}
+  </main>
+  {% block after %}{% endblock %}
+  {% if case is defined %}{% include "_details.html" %}{% endif %}
+  {% include "_palette.html" %}
+  <div id="tip" role="presentation" hidden></div>
+  <p id="toast" role="status" aria-live="polite"></p>
+</body>
+</html>

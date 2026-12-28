@@ -1,0 +1,46 @@
+{# The navigation of one case. #}
+{% set home = "/cases/" ~ case.number %}
+{% set current = view if view is defined else View(home) %}
+<div id="case-menu" class="menu" data-region>
+  <nav aria-label="Evidence">
+    <ul>
+      <li><a href="{{ current.to(q='') if listed is defined else home }}" {% if listed is defined and not current.q %}aria-current="true"{% endif %}>{{ parts.icon("cases") }}All evidence<span class="count">{{ items|length }}</span></a></li>
+      {% for level in ("high", "medium", "low", "none", "unknown") %}
+      {% set words = "level:" ~ level %}
+      <li><a class="level-{{ level }}{{ '' if levels[level] else ' empty-group' }}" href="{{ current.to(q=words) if listed is defined else View(home, q=words).to() }}" {% if listed is defined and current.q == words %}aria-current="true"{% endif %}>{{ parts.bars(level) }}<span>{{ level_names[level] }}</span><span class="count">{{ levels[level] }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% if categories %}
+  <nav aria-labelledby="types-title">
+    <h2 id="types-title">File types</h2>
+    <ul>
+      {% for category, name in category_names.items() if categories[category] %}
+      {% set words = "type:" ~ category %}
+      <li><a href="{{ current.to(q=words) if listed is defined else View(home, q=words).to() }}" {% if listed is defined and current.q == words %}aria-current="true"{% endif %}>{{ parts.icon(category) }}{{ name }}<span class="count">{{ categories[category] }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+  <nav aria-labelledby="record-title">
+    <h2 id="record-title">Record</h2>
+    <ul>
+      <li><a href="{{ home }}/log" {% if on_log is defined %}aria-current="page"{% endif %}>{{ parts.icon("log") }}Custody log<span class="count">{{ log|length }}</span></a></li>
+      <li><a href="{{ home }}/timeline" {% if on_timeline is defined %}aria-current="page"{% endif %}>{{ parts.icon("clock") }}Timeline{% if disputed %}<span class="count" title="Files with dates that contradict each other">{{ disputed }}</span>{% endif %}</a></li>
+      <li><button type="button" popovertarget="case-details">{{ parts.icon("other") }}Case details</button></li>
+      {% for report in reports[:5] %}
+      <li><a href="{{ home }}/reports/{{ report.label }}" target="_blank" title="{{ report.created_at|time }}, {{ report.size_bytes|size }}">{{ parts.icon("report") }}Open report {{ report.label }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  <div class="integrity">
+    {% if last_check and last_check.action == "INTEGRITY_VERIFIED" %}
+    <p>{{ parts.icon("shield") }}<strong>Everything matched</strong></p><p>{{ last_check.recorded_at|time }}</p>
+    {% elif last_check %}
+    <p class="level-high">{{ parts.icon("warning") }}<strong>Changes were found</strong></p><p>{{ last_check.recorded_at|time }}</p>
+    {% else %}
+    <p>{{ parts.icon("shield") }}<strong>Integrity not checked yet</strong></p>
+    {% endif %}
+    <form method="post" action="{{ home }}/integrity"><button class="quiet" data-busy="Checking">Check integrity</button></form>
+  </div>
+</div>

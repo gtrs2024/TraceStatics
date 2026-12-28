@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Integrity check{% endblock %}
+{% block where %}<a href="/cases/{{ case.number }}">{{ case.title }}</a><span class="data">{{ case.number }}</span>{% endblock %}
+{% block content %}
+{% if result.intact %}
+<h1>Everything matches</h1>
+<p class="lead">Every stored file, record and report is exactly as the custody log sealed it.</p>
+{% else %}
+<h1>Something has changed</h1>
+<p class="lead">At least one file or record no longer matches the custody log. Do not rely on this case until you know why.</p>
+{% endif %}
+<ul class="checks">
+  {% for check in result.evidence + result.reports %}
+  <li class="{{ 'changed' if check.problems else 'matches' }}">{{ parts.tag(check.label) }}<span class="what"><strong>{{ check.original_name }}</strong>{% for problem in check.problems %}<span class="sub">{{ problem }}</span>{% endfor %}</span><span class="outcome">{{ parts.icon("warning" if check.problems else "shield") }}{{ "Changed" if check.problems else "Matches" }}</span></li>
+  {% endfor %}
+  <li class="{{ 'changed' if result.log_problems else 'matches' }}">{{ parts.tag("Log") }}<span class="what"><strong>Custody log</strong>{% for problem in result.log_problems %}<span class="sub">{{ problem }}</span>{% endfor %}</span><span class="outcome">{{ parts.icon("warning" if result.log_problems else "shield") }}{{ "Broken" if result.log_problems else "Unbroken" }}</span></li>
+</ul>
+<section>
+  <h2>Keep this hash somewhere else</h2>
+  <p>Entry {{ result.log_length }} of the custody log. If you write it down outside this computer, nobody can rebuild the log without it showing.</p>
+  <p class="hash">{{ result.latest_hash }} <button class="quiet needs-script" type="button" data-copy="{{ result.latest_hash }}" data-copied="Hash copied">Copy</button></p>
+</section>
+{% endblock %}

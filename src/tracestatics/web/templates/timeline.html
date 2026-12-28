@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Timeline{% endblock %}
+{% block where %}<a href="/cases/{{ case.number }}">{{ case.title }}</a><span class="data">{{ case.number }}</span>{% endblock %}
+{% block content %}
+<h1>Timeline</h1>
+{% if not items %}
+<p class="lead">Add a file first. Every date it carries then appears here.</p>
+{% else %}
+<p class="lead">{{ summary_text }}</p>
+{% if chart %}
+<section class="time-chart" aria-labelledby="chart-title">
+  <h2 id="chart-title">Dates of each file</h2>
+  <div class="wide">
+  <table>
+    <tbody>
+      {% for row in chart.rows %}
+      {% set entry = row.timeline %}
+      <tr>
+        <th scope="row"><a href="/cases/{{ case.number }}/evidence/{{ entry.label }}">{{ parts.tag(entry.label) }}<span>{{ entry.file_name }}</span></a></th>
+        <td><svg class="strip" height="30" role="img" aria-label="{{ parts.many(entry.moments|length, 'date', 'dates') }}{% if entry.contradictions %}, with a contradiction{% endif %}">
+          {% for place, _ in chart.ticks %}<line class="grid" x1="{{ place * 100 }}%" x2="{{ place * 100 }}%" y1="0" y2="30"/>{% endfor %}
+          <line class="base" x1="0" x2="100%" y1="15" y2="15"/>
+          {% for gap in chart.breaks %}<rect class="gap" x="{{ gap.start * 100 }}%" y="0" width="{{ (gap.end - gap.start) * 100 }}%" height="30"/>{% endfor %}
+          {% for first, last in row.spans %}<line class="span" x1="{{ first * 100 }}%" x2="{{ last * 100 }}%" y1="15" y2="15"/>{% endfor %}
+          {% for mark in row.marks %}
+          <g data-tip="{{ mark.moment.event }}" data-tip-more="{{ mark.moment.time_text }}. {{ source_names[mark.moment.source] }}">
+            <circle class="reach" cx="{{ mark.position * 100 }}%" cy="15" r="11"/>
+            {{ parts.date_mark(mark.moment.source, (mark.position * 100) ~ "%", 15, mark.disputed) }}
+          </g>
+          {% endfor %}
+        </svg></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><td></td><td><svg class="axis" height="{{ 38 if chart.breaks else 22 }}" aria-hidden="true">{% for place, label in chart.ticks %}<text x="{{ place * 100 }}%" y="14">{{ label }}</text>{% endfor %}{% for gap in chart.breaks %}<text class="gap-name" x="{{ (gap.start + gap.end) * 50 }}%" y="31">{{ gap.label }}</text>{% endfor %}</svg></td></tr></tfoot>
+  </table>
+  </div>
+  <p class="key">
+    {% for source, name in source_names.items() %}<span><svg class="source" viewBox="0 0 16 16" aria-hidden="true">{{ parts.date_mark(source, 8, 8) }}</svg>{{ name }}</span>{% endfor %}
+    <span><svg class="source wide-mark" viewBox="0 0 30 16" aria-hidden="true"><line class="span" x1="6" x2="24" y1="8" y2="8"/>{{ parts.date_mark("inside", 6, 8, true) }}{{ parts.date_mark("inside", 24, 8, true) }}</svg>Contradict each other</span>
+    {% if chart.breaks %}<span><svg class="source" viewBox="0 0 16 16" aria-hidden="true"><rect class="gap" width="16" height="16"/></svg>No dates, drawn shorter</span>{% endif %}
+  </p>
+  {% if chart.rows_left_out %}<p class="note">{{ parts.many(chart.rows_left_out, "file is", "files are") }} left out of this picture. Files with contradictions are shown first.</p>{% endif %}
+  {% if chart.outside %}<p class="note">{{ parts.many(chart.outside, "date is", "dates are") }} before 1970 or after 2100, and only in the list below.</p>{% endif %}
+</section>
+{% endif %}
+{% if disputed %}
+<section class="contradicting" aria-labelledby="contradictions-title">
+  <h2 id="contradictions-title">Contradictions</h2>
+  <p class="note">They question the dates, not the safety of a file, so they never change its rating.</p>
+  {% for entry in timelines.values() if entry.contradictions %}
+  <div class="of-item">
+    <h3><a href="/cases/{{ case.number }}/evidence/{{ entry.label }}">{{ parts.tag(entry.label) }}<span>{{ entry.file_name }}</span></a></h3>
+    <div>{{ parts.contradictions(entry.contradictions) }}</div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+<section aria-labelledby="dates-title">
+  <h2 id="dates-title">All dates in order</h2>
+  <p class="note">Only TraceStatics' own dates are sealed in the custody log. All others are easy to change.{% if moments_left_out %} {{ "{:,}".format(moments_left_out) }} more dates are not shown.{% endif %}</p>
+  <div class="wide" tabindex="0" role="region" aria-label="All dates in order">
+  <table class="log history">
+    <thead><tr><th>Time</th><th>Item</th><th>What happened</th><th>Who says so</th><th>Where it is</th></tr></thead>
+    <tbody>
+      {% for moment in moments %}
+      <tr class="{{ 'disputed' if moment in all_disputed }}">
+        <td class="data">{{ moment.clock_text }}{% if not moment.zone_known %}<span class="sub">zone not known</span>{% endif %}</td>
+        <td>{{ parts.tag(moment.label) }}</td>
+        <td>{{ moment.event }}{% if moment in all_disputed %}<span class="sub flag">{{ parts.icon("clock") }}Contradicts another date</span>{% endif %}</td>
+        <td><span class="who"><svg class="source" viewBox="0 0 16 16" aria-hidden="true">{{ parts.date_mark(moment.source, 8, 8, moment in all_disputed) }}</svg>{{ source_names[moment.source] }}</span></td>
+        <td>{{ moment.part|trail|join(", ") if moment.part else moment.file_name }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

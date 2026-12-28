@@ -1,0 +1,17 @@
+{% set item = details.item %}
+<section class="identity">
+  <h3>Identity</h3>
+  <dl class="tiles">
+    <div class="full"><dt>Real type</dt><dd>{% if item.identification %}<strong>{{ item.identification.label }}</strong>
+      {% for entry in item.identification.basis %}<span class="sub">{{ entry.detail }}{% if entry.offset is not none %}, at byte {{ "{:,}".format(entry.offset) }}{% endif %}</span>{% endfor %}
+      {% else %}Could not be determined{% endif %}</dd></div>
+    {% if item.identification %}<div><dt>Extension</dt><dd>{% if item.identification.extension_status == "mismatch" %}{{ parts.icon("warning") }}{% endif %}{{ item.identification|extension }}</dd></div>{% endif %}
+    <div><dt>Size</dt><dd class="data">{{ item.size_bytes|size }}</dd></div>
+    <div><dt>Received</dt><dd class="data">{{ item.received_at|time }}</dd></div>
+    <div><dt>Last modified</dt><dd class="data">{{ item.source_modified_at|time }}{% if item.source_modified_at and not item.original_path %}, as reported by the browser{% endif %}</dd></div>
+    <div class="full"><dt>SHA-256</dt><dd class="hash">{{ item.sha256 }}</dd></div>
+    <div class="full"><dt>SHA-1</dt><dd class="hash">{{ item.sha1 }}</dd></div>
+    <div class="full"><dt>MD5</dt><dd class="hash">{{ item.md5 }}</dd></div>
+    <div class="full"><dt>Original place</dt><dd>{{ item.original_path or "Not known, because it was added through the browser" }}</dd></div>
+  </dl>
+</section>
