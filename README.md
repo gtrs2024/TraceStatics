@@ -6,7 +6,7 @@ TraceStatics examines suspicious files without running them and produces an evid
 investigation report in which every finding is traceable to its source. It runs on your own
 computer, in your browser or from the command line, and works offline.
 
-[Website](https://gtrs2024.github.io/TraceStatics/) |
+[Website](https://gtrs2024.github.io/TraceStatics-Website/) |
 [Installation](docs/installation.md) |
 [User guide](docs/user-guide.md) |
 [How it works](docs/how-it-works.md) |
@@ -14,8 +14,8 @@ computer, in your browser or from the command line, and works offline.
 [Sample report (PDF)](docs/sample-report.pdf)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/img/case-dark.webp">
-  <img src="site/img/case-light.webp" alt="A case in TraceStatics: a map of signs for seven files, the list of files with their ratings, and the bytes and findings of the selected picture.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/case-dark.webp">
+  <img src="docs/img/case-light.webp" alt="A case in TraceStatics: a map of signs for seven files, the list of files with their ratings, and the bytes and findings of the selected picture.">
 </picture>
 
 ## What it does
@@ -141,6 +141,5 @@ and the design behind it.
 | `src/tracestatics/web` | The web interface |
 | `tests` | The automated tests |
 | `docs` | The documentation and a sample report |
-| `site` | The project's website |
 
 Built with Python, FastAPI, SQLite, YARA-X, oletools, pikepdf, Pillow and Typst.
