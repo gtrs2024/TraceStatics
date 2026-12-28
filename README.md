@@ -93,21 +93,15 @@ explains every page, and how to do the same from the command line.
 
 ```mermaid
 flowchart LR
-    A[File] --> B[Intake<br>copy and hash]
-    B --> C[Identify<br>real file type]
-    C --> D[Unpack<br>every layer]
-    D --> E[Examine<br>content, YARA, dates]
-    E --> F[Rate<br>with reasons]
-    F --> G[Report<br>PDF]
-    B -.-> L[(Custody log)]
-    C -.-> L
-    F -.-> L
-    G -.-> L
+    A[Copy<br>and hash] --> B[Find the<br>real type]
+    B --> C[Open<br>every layer]
+    C --> D[Look<br>for signs]
+    D --> E[Create<br>the report]
 ```
 
 Files are never executed. Each one is read in a separate process with a time limit, which passes
-back only a list of findings. [docs/how-it-works.md](docs/how-it-works.md) describes every stage
-and the design behind it.
+back only a list of findings. Every step is written to the custody log.
+[docs/how-it-works.md](docs/how-it-works.md) describes each stage and the design behind it.
 
 ## Precautions
 
