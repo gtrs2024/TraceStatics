@@ -376,6 +376,7 @@ section > h3 { margin-bottom: .55rem; }
 .strip .reach { fill: transparent; }
 .strip g:hover .date-mark { stroke: var(--ink); }
 .axis text { fill: var(--soft); font: 400 .72rem var(--mono); text-anchor: middle; }
+.axis .at-edge { text-anchor: end; }
 .time-chart .key { flex-wrap: wrap; gap: .4rem 1.3rem; margin-top: .6rem; padding: 0; }
 .time-chart .note { margin-top: .4rem; }
 .of-item { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }

@@ -20,6 +20,7 @@ def serve(settings: Settings, port: int, open_browser: bool, say: Callable[[str]
     listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     try:
         listener.bind((HOST, port))
+        listener.listen()  # From here on, the link below works.
     except (OSError, OverflowError) as error:
         listener.close()
         raise TraceStaticsError(

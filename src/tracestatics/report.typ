@@ -323,7 +323,11 @@
           )).flatten(),
           [],
           block(width: 100%, height: row-height, for tick in history.chart.ticks {
-            place(top + left, dy: 2pt, dx: tick.position * 100% - 15mm, box(width: 30mm, align(center, quiet(tick.name))))
+            if tick.position > 0.92 { // Centered, it would run off the page.
+              place(top + right, dy: 2pt, quiet(tick.name))
+            } else {
+              place(top + left, dy: 2pt, dx: tick.position * 100% - 15mm, box(width: 30mm, align(center, quiet(tick.name))))
+            }
           }),
           ..if history.chart.breaks.len() > 0 {
             ([], block(width: 100%, height: row-height, for gap in history.chart.breaks {

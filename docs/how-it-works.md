@@ -106,8 +106,8 @@ independent reference.
 - Files are never executed, and never opened with the program that they were made for.
 - Each file is read in a separate process. If a file jams it, that process is stopped after 60
   seconds and the rest of the program carries on.
-- On macOS, that process also has limits on memory, processing time and open files, and cannot
-  write data or start programs.
+- That process has limits on memory and processing time, and cannot start other programs. On macOS
+  and Linux it also cannot write data.
 - On macOS, the process is also locked in the sandbox of the operating system. It can read the one
   file it examines and its own program files. It cannot read other files, change or delete anything,
   or use the network.

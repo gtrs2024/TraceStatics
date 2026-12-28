@@ -4,7 +4,8 @@ If a hostile file crashes, hangs or exhausts a parser, only the worker dies. The
 case database and the rest of the program are unaffected.
 
 The worker limits its own time, memory and output, and cannot write files or start programs.
-On macOS it also locks itself into a sandbox, as described in sandbox.py.
+On macOS it also locks itself into a sandbox, as described in sandbox.py. On Windows, a job
+object sets the limits, as described in windows_job.py.
 """
 
 import json

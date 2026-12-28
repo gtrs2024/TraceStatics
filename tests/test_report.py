@@ -237,6 +237,8 @@ def test_long_text_stays_inside_the_page(workspace, case, printed, name):
         item["metadata"] = [{"name": name, "value": name, "trail": [name]}]
     for entry in printed["log"]:
         entry.update(actor=name, text=name)
+    for number, tick in enumerate(printed["timeline"]["chart"]["ticks"][-2:]):
+        tick.update(position=0.8 + number * 0.195, name="2026-12-28 07:40")
 
     template = resources.files("tracestatics").joinpath("report.typ").read_bytes()
     pages = typst.compile(template, sys_inputs={"data": json.dumps(printed)}, format="png", ppi=36)

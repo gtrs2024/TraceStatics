@@ -32,7 +32,7 @@
       </tr>
       {% endfor %}
     </tbody>
-    <tfoot><tr><td></td><td><svg class="axis" height="{{ 38 if chart.breaks else 22 }}" aria-hidden="true">{% for place, label in chart.ticks %}<text x="{{ place * 100 }}%" y="14">{{ label }}</text>{% endfor %}{% for gap in chart.breaks %}<text class="gap-name" x="{{ (gap.start + gap.end) * 50 }}%" y="31">{{ gap.label }}</text>{% endfor %}</svg></td></tr></tfoot>
+    <tfoot><tr><td></td><td><svg class="axis" height="{{ 38 if chart.breaks else 22 }}" aria-hidden="true">{% for place, label in chart.ticks %}<text{% if place > 0.95 %} class="at-edge"{% endif %} x="{{ place * 100 }}%" y="14">{{ label }}</text>{% endfor %}{% for gap in chart.breaks %}<text class="gap-name" x="{{ (gap.start + gap.end) * 50 }}%" y="31">{{ gap.label }}</text>{% endfor %}</svg></td></tr></tfoot>
   </table>
   </div>
   <p class="key">

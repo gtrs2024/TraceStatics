@@ -77,9 +77,9 @@ def test_worker_cannot_write_data(run_bad, make_file):
     assert not written.exists() or written.stat().st_size == 0
 
 
-@pytest.mark.skipif(sys.platform == "win32" or os.geteuid() == 0, reason="root is not limited")
+@pytest.mark.skipif(sys.platform != "win32" and os.geteuid() == 0, reason="root is not limited")
 def test_worker_cannot_start_programs(run_bad):
-    with pytest.raises(AnalysisError, match="BlockingIOError"):
+    with pytest.raises(AnalysisError, match="BlockingIOError|OSError"):
         run_bad("start_program")
 
 

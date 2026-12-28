@@ -1,5 +1,8 @@
 # User guide
 
+The commands on this page are for macOS and Linux. On Windows, write `.venv\Scripts\tracestatics`
+in place of `.venv/bin/tracestatics`.
+
 ## Start the program
 
 ```bash

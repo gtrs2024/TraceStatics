@@ -15,6 +15,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from tracestatics import windows_job
 from tracestatics.sandbox import lock_in
 
 EXIT_MEMORY_LIMIT = 77
@@ -24,10 +25,10 @@ Task = Callable[[Path, str], dict[str, Any]]
 
 
 def apply_limits(cpu_seconds: float, memory_bytes: int) -> None:
-    try:
-        import resource
-    except ImportError:  # Windows. The parent's time limit still applies there.
+    if sys.platform == "win32":
+        windows_job.limit_this_process(cpu_seconds, memory_bytes)
         return
+    import resource
 
     def limit(kind: int, value: int) -> None:
         _, hard = resource.getrlimit(kind)

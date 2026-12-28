@@ -57,39 +57,31 @@ Every other file is hashed, identified and searched for links, hidden data and Y
 
 | | Requirement |
 |---|---|
-| Computer | A desktop or laptop with macOS |
+| Computer | A desktop or laptop with macOS, Windows or Linux |
 | Python | 3.12 or newer |
 | Browser | A current version of Chrome, Edge, Safari or Firefox |
 | Disk space | About 300 MB, plus the size of the files you examine |
 | Internet | For the installation only |
 
+The automated tests run on all three systems for every change.
+
 ## Install
 
 Click **Code**, then **Download ZIP**, unpack it, and open a terminal in the unpacked folder.
 
-```bash
-python3 -m venv .venv
-```
-
-```bash
-.venv/bin/pip install .
-```
+| Step | macOS and Linux | Windows |
+|---|---|---|
+| Create a place for it | `python3 -m venv .venv` | `py -m venv .venv` |
+| Install it | `.venv/bin/pip install .` | `.venv\Scripts\pip install .` |
+| Open the demo | `.venv/bin/tracestatics demo` | `.venv\Scripts\tracestatics demo` |
+| Examine your own files | `.venv/bin/tracestatics web` | `.venv\Scripts\tracestatics web` |
 
 [docs/installation.md](docs/installation.md) explains each step, including updating and removing it.
 
 ## Start
 
-Look at three made-up cases first. All of their files are harmless:
-
-```bash
-.venv/bin/tracestatics demo
-```
-
-Then examine your own files:
-
-```bash
-.venv/bin/tracestatics web
-```
+Look at the demo first. It has three made-up cases, and all of their files are harmless. Then start
+the program for your own files.
 
 Your browser opens by itself. The terminal also shows a link with a private key in it, which is new
 each time. Press Ctrl+C in the terminal to stop.

@@ -68,7 +68,8 @@ def use_network(_path: Path, name: str) -> dict:
 
 
 def start_program(_path: Path, _name: str) -> dict:
-    subprocess.run(["/bin/echo", "started"], check=True)
+    command = ["cmd", "/c", "echo"] if sys.platform == "win32" else ["/bin/echo"]
+    subprocess.run([*command, "started"], check=True)
     return {}
 
 
